@@ -3,7 +3,6 @@ package dev.japp.feature;
 import dev.japp.JAPP;
 import dev.japp.feature.bow.BowBoostFeature;
 import dev.japp.feature.bucket.BucketDrainFeature;
-import dev.japp.feature.crystals.FastCrystalsFeature;
 import dev.japp.feature.offhand.OffhandSwingFeature;
 import dev.japp.feature.paper.PaperBooleanFeature;
 import dev.japp.feature.projectile.PearlCatchFeature;
@@ -24,7 +23,6 @@ public final class FeatureManager {
     }
 
     public void setup() {
-        register(new FastCrystalsFeature(plugin));
         register(new OffhandSwingFeature(plugin));
         register(new BucketDrainFeature(plugin));
         register(new SpearFeature(plugin));

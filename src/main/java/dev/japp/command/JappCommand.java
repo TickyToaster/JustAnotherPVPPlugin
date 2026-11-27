@@ -2,7 +2,6 @@ package dev.japp.command;
 
 import dev.japp.JAPP;
 import dev.japp.feature.Feature;
-import dev.japp.feature.crystals.FastCrystalsFeature;
 import dev.japp.feature.paper.PaperBooleanFeature;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
@@ -10,7 +9,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,6 +21,7 @@ import java.util.Set;
 public final class JappCommand implements CommandExecutor, TabCompleter {
 
     private static final String ADMIN_PERMISSION = "japp.admin";
+    private static final String ADMIN_PERMISSION_ALIAS = "justanotherpvpplugin.admin";
     private static final Set<String> TRUE_VALUES = Set.of("true", "yes", "on", "enable", "enabled");
     private static final Set<String> FALSE_VALUES = Set.of("false", "no", "off", "disable", "disabled");
 
@@ -89,10 +88,6 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
 
     private void feature(CommandSender sender, Feature feature, String[] args) {
         if (args.length == 1) {
-            if (feature.id().equals("fast-crystals") && sender instanceof Player player && !hasAdmin(sender)) {
-                fastCrystalsToggle(player);
-                return;
-            }
             if (!hasAdmin(sender)) {
                 plugin.messages().send(sender, "no-permission");
                 return;
@@ -102,10 +97,6 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         }
 
         String mode = normalize(args[1]);
-        if (feature.id().equals("fast-crystals") && mode.equals("toggle")) {
-            fastCrystalsToggle(sender);
-            return;
-        }
         if (!hasAdmin(sender)) {
             plugin.messages().send(sender, "no-permission");
             return;
@@ -182,16 +173,36 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         }
 
         String path = "features." + feature.id() + "." + key;
-        if (args.length == 3) {
+        String displayKey = display(key);
+        int valueIndex = 3;
+        ConfigurationSection section = plugin.getConfig().getConfigurationSection(path);
+        if (section != null) {
+            if (args.length < 4) {
+                plugin.messages().send(sender, "usage");
+                return;
+            }
+            String child = findChildKey(section, args[3]);
+            if (child == null) {
+                plugin.messages().send(sender, "unknown-key",
+                        Placeholder.unparsed("feature", display(feature.id())),
+                        Placeholder.unparsed("input", args[3]));
+                return;
+            }
+            path = path + "." + child;
+            displayKey = displayKey + "." + display(child);
+            valueIndex = 4;
+        }
+
+        if (args.length == valueIndex) {
             Object value = plugin.getConfig().get(path);
             plugin.messages().send(sender, "value-get",
                     Placeholder.unparsed("feature", display(feature.id())),
-                    Placeholder.unparsed("key", display(key)),
+                    Placeholder.unparsed("key", displayKey),
                     Placeholder.unparsed("value", formatValue(value)));
             return;
         }
 
-        String raw = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
+        String raw = String.join(" ", Arrays.copyOfRange(args, valueIndex, args.length));
         Object current = plugin.getConfig().get(path);
         Object parsed;
         try {
@@ -199,7 +210,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         } catch (IllegalArgumentException exception) {
             plugin.messages().send(sender, "invalid-value",
                     Placeholder.unparsed("feature", display(feature.id())),
-                    Placeholder.unparsed("key", display(key)),
+                    Placeholder.unparsed("key", displayKey),
                     Placeholder.unparsed("input", raw));
             return;
         }
@@ -220,7 +231,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
 
         plugin.messages().send(sender, "value-set",
                 Placeholder.unparsed("feature", display(feature.id())),
-                Placeholder.unparsed("key", display(key)),
+                Placeholder.unparsed("key", displayKey),
                 Placeholder.unparsed("value", formatValue(parsed)));
     }
 
@@ -233,20 +244,6 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         }
         plugin.messages().send(sender, enabled ? "feature-enabled" : "feature-disabled",
                 Placeholder.unparsed("feature", display(feature.id())));
-    }
-
-    private void fastCrystalsToggle(CommandSender sender) {
-        if (!(sender instanceof Player player)) {
-            plugin.messages().send(sender, "players-only");
-            return;
-        }
-        Feature feature = plugin.features().get("fast-crystals");
-        if (!(feature instanceof FastCrystalsFeature crystals) || !crystals.active()) {
-            plugin.messages().send(player, "crystals-unavailable");
-            return;
-        }
-        boolean enabled = crystals.toggle(player);
-        plugin.messages().send(player, enabled ? "crystals-on" : "crystals-off");
     }
 
     private void sendState(CommandSender sender, Feature feature) {
@@ -264,7 +261,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         if (feature.active()) {
             return "status-enabled";
         }
-        if (feature instanceof FastCrystalsFeature || feature instanceof PaperBooleanFeature) {
+        if (feature instanceof PaperBooleanFeature) {
             return "status-unavailable";
         }
         return "status-disabled";
@@ -285,6 +282,16 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         if (section == null) {
             return null;
         }
+        String normalized = normalize(input);
+        for (String key : section.getKeys(false)) {
+            if (normalize(key).equals(normalized)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
+    private String findChildKey(ConfigurationSection section, String input) {
         String normalized = normalize(input);
         for (String key : section.getKeys(false)) {
             if (normalize(key).equals(normalized)) {
@@ -349,7 +356,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
     }
 
     private boolean hasAdmin(CommandSender sender) {
-        return sender.hasPermission(ADMIN_PERMISSION);
+        return sender.hasPermission(ADMIN_PERMISSION) || sender.hasPermission(ADMIN_PERMISSION_ALIAS);
     }
 
     private List<String> featureNames() {
@@ -390,8 +397,6 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
                 options.add("setvalue");
                 options.add("all");
                 options.addAll(featureNames());
-            } else {
-                options.add("fast-crystals");
             }
             return filter(options, args[0]);
         }
@@ -420,6 +425,21 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
                 }
                 return filter(configKeys(feature), args[2]);
             }
+            if (args.length == 4) {
+                Feature feature = findFeature(args[1]);
+                if (feature == null) {
+                    return List.of();
+                }
+                String key = findKey(feature, args[2]);
+                if (key == null) {
+                    return List.of();
+                }
+                ConfigurationSection section = plugin.getConfig().getConfigurationSection("features." + feature.id() + "." + key);
+                if (section == null) {
+                    return List.of();
+                }
+                return filter(section.getKeys(false).stream().map(JappCommand::display).sorted().toList(), args[3]);
+            }
             return List.of();
         }
 
@@ -429,15 +449,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             List<String> options = new ArrayList<>();
-            if (feature.id().equals("fast-crystals")) {
-                if (hasAdmin(sender)) {
-                    options.add("enable");
-                    options.add("disable");
-                }
-                if (sender instanceof Player) {
-                    options.add("toggle");
-                }
-            } else if (hasAdmin(sender) && !feature.alwaysActive()) {
+            if (hasAdmin(sender) && !feature.alwaysActive()) {
                 options.add("enable");
                 options.add("disable");
             }

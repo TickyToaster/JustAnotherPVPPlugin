@@ -6,6 +6,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.AttackRange;
 import io.papermc.paper.datacomponent.item.KineticWeapon;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
@@ -92,9 +93,10 @@ public final class SpearFeature extends Feature implements Listener {
                 .mobFactor(0.5f)
                 .build();
 
+        int delayTicks = chargeDelayTicks(item.getType(), currentKinetic.delayTicks());
         KineticWeapon.Builder builder = KineticWeapon.kineticWeapon()
                 .contactCooldownTicks(currentKinetic.contactCooldownTicks())
-                .delayTicks(currentKinetic.delayTicks())
+                .delayTicks(delayTicks)
                 .forwardMovement((float) (0.38 * lungeDistance))
                 .damageMultiplier(currentKinetic.damageMultiplier());
         if (currentKinetic.dismountConditions() != null) {
@@ -182,6 +184,24 @@ public final class SpearFeature extends Feature implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         lastLungeTicks.remove(event.getPlayer().getUniqueId());
+    }
+
+    private int chargeDelayTicks(Material material, int fallback) {
+        String tier = switch (material) {
+            case NETHERITE_SPEAR -> "netherite";
+            case DIAMOND_SPEAR -> "diamond";
+            case IRON_SPEAR -> "iron";
+            case COPPER_SPEAR -> "copper";
+            case STONE_SPEAR -> "stone";
+            case GOLDEN_SPEAR -> "golden";
+            case WOODEN_SPEAR -> "wooden";
+            default -> null;
+        };
+        if (tier == null) {
+            return fallback;
+        }
+        int value = plugin.getConfig().getInt("features.spear.charge-delay-ticks." + tier, fallback);
+        return Math.max(0, Math.min(200, value));
     }
 
     private boolean isInPostImpulseGrace(Player player) {

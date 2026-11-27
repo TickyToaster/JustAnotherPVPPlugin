@@ -1,8 +1,5 @@
 # Per-feature settings. Toggle features with /japp <feature> enable|disable.
 features:
-  fast-crystals:
-    # Packet-level fast crystal placement. (default: true)
-    enabled: true
   offhand-swing:
     # Offhand swing animation fix. (default: true)
     enabled: true
@@ -20,6 +17,15 @@ features:
     reach-multiplier: 1.0
     # Spear lunge distance multiplier. (default: 1.0)
     lunge-distance-multiplier: 1.0
+    # Right-click activation delay in ticks, per spear tier.
+    charge-delay-ticks:
+      netherite: 8
+      diamond: 10
+      iron: 12
+      copper: 13
+      stone: 14
+      golden: 14
+      wooden: 15
   bow-boost:
     # Bow self-hit boosting. (default: true)
     enabled: true
@@ -50,8 +56,7 @@ messages:
   prefix: "<gray>[<gold>JAPP</gold>]</gray> "
   reloaded: "<green>Configuration reloaded.</green>"
   no-permission: "<red>You do not have permission to do that.</red>"
-  players-only: "<red>Only players can use that command.</red>"
-  usage: "<red>Usage:</red><newline><gray>/japp reload</gray><newline><gray>/japp [feature] [enable|disable]</gray><newline><gray>/japp all [enable|disable]</gray><newline><gray>/japp setvalue [feature] [key] [value]</gray>"
+  usage: "<red>Usage:</red><newline><gray>/japp reload</gray><newline><gray>/japp [feature] [enable|disable]</gray><newline><gray>/japp all [enable|disable]</gray><newline><gray>/japp setvalue [feature] [key] [value]</gray><newline><gray>/japp setvalue [feature] [section] [key] [value]</gray>"
   feature-enabled: "<gold><feature> <green>enabled</green>.</gold>"
   feature-disabled: "<gold><feature> <red>disabled</red>.</gold>"
   feature-unavailable: "<red><feature> could not be enabled. Check the server console.</red>"
@@ -63,9 +68,6 @@ messages:
   value-get: "<gray><feature>.<key> = <white><value></white></gray>"
   value-set: "<green>Set <white><feature>.<key></white> to <white><value></white>.</green>"
   invalid-value: "<red>Invalid value for <white><feature>.<key></white>: <white><input></white>.</red>"
-  crystals-on: "<gold>Fast crystals <green>enabled</green>.</gold>"
-  crystals-off: "<gold>Fast crystals <red>disabled</red>.</gold>"
-  crystals-unavailable: "<red>Fast crystals are unavailable. Install PacketEvents and enable the feature.</red>"
   status-header: "<gold>Feature status:</gold>"
   status-line: "<gray>- <white><feature></white>: <state></gray>"
   status-enabled: "<green>enabled</green>"

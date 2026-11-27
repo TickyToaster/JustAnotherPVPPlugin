@@ -4,15 +4,16 @@ main: dev.japp.JAPP
 api-version: '1.21'
 authors: [ toaster ]
 description: Just Another PVP Plugin (JAPP).
-softdepend: [ packetevents ]
-
 commands:
   japp:
     description: Manage JAPP
-    usage: /japp reload | /japp <feature> [enable|disable] | /japp all [enable|disable] | /japp setvalue <feature> <key> [value]
+    usage: /japp reload | /japp <feature> [enable|disable] | /japp all [enable|disable] | /japp setvalue <feature> <key> [value] | /japp setvalue <feature> <section> <key> [value]
     aliases: [ justanotherpvpplugin ]
 
 permissions:
   japp.admin:
     description: Manage JAPP features and configuration
+    default: op
+  justanotherpvpplugin.admin:
+    description: Alias for japp.admin
     default: op
