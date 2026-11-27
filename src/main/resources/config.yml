@@ -20,6 +20,15 @@ features:
     reach-multiplier: 1.0
     # Spear lunge distance multiplier. (default: 1.0)
     lunge-distance-multiplier: 1.0
+    # Right-click activation delay in ticks, per spear tier.
+    charge-delay-ticks:
+      netherite: 8
+      diamond: 10
+      iron: 12
+      copper: 13
+      stone: 14
+      golden: 14
+      wooden: 15
   bow-boost:
     # Bow self-hit boosting. (default: true)
     enabled: true
@@ -51,7 +60,7 @@ messages:
   reloaded: "<green>Configuration reloaded.</green>"
   no-permission: "<red>You do not have permission to do that.</red>"
   players-only: "<red>Only players can use that command.</red>"
-  usage: "<red>Usage:</red><newline><gray>/japp reload</gray><newline><gray>/japp [feature] [enable|disable]</gray><newline><gray>/japp all [enable|disable]</gray><newline><gray>/japp setvalue [feature] [key] [value]</gray>"
+  usage: "<red>Usage:</red><newline><gray>/japp reload</gray><newline><gray>/japp [feature] [enable|disable]</gray><newline><gray>/japp all [enable|disable]</gray><newline><gray>/japp setvalue [feature] [key] [value]</gray><newline><gray>/japp setvalue [feature] [section] [key] [value]</gray>"
   feature-enabled: "<gold><feature> <green>enabled</green>.</gold>"
   feature-disabled: "<gold><feature> <red>disabled</red>.</gold>"
   feature-unavailable: "<red><feature> could not be enabled. Check the server console.</red>"

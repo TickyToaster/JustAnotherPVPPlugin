@@ -14,7 +14,7 @@ Ever tried PVPing in SMPs and it felt different from the PVP servers like MCPVP 
 ./gradlew build
 ```
 
-The plugin jar is created at `build/libs/JAPP-1.0.0.jar`.
+The plugin jar is created at `build/libs/JAPP-1.0.1.jar`.
 
 ## Install
 
@@ -27,7 +27,7 @@ The plugin jar is created at `build/libs/JAPP-1.0.0.jar`.
 - `fast-crystals` — packet-level crystal placement and attack handling.
 - `offhand-swing` — fixes offhand swing animation behavior.
 - `bucket-drain` — resyncs inventory after bucket use.
-- `spear` — lunge momentum, damage, reach, and lunge distance settings.
+- `spear` — lunge momentum, damage, reach, lunge distance, and per-tier charge delay settings.
 - `bow-boost` — expanded self-hit detection for bow boosting.
 - `shield-stunning` — Paper-backed shield stunning toggle.
 - `attribute-swapping` — Paper-backed attribute swapping toggle.

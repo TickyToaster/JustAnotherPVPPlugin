@@ -88,6 +88,15 @@ public final class JAPP extends JavaPlugin {
         getConfig().setComments(base + ".damage-multiplier", java.util.List.of("Spear damage multiplier. (default: 1.0)"));
         getConfig().setComments(base + ".reach-multiplier", java.util.List.of("Spear reach multiplier. (default: 1.0)"));
         getConfig().setComments(base + ".lunge-distance-multiplier", java.util.List.of("Spear lunge distance multiplier. (default: 1.0)"));
+        String delay = base + ".charge-delay-ticks";
+        getConfig().setComments(delay, java.util.List.of("Right-click activation delay in ticks, per spear tier."));
+        getConfig().setComments(delay + ".netherite", java.util.List.of("Netherite spear activation delay. (default: 8)"));
+        getConfig().setComments(delay + ".diamond", java.util.List.of("Diamond spear activation delay. (default: 10)"));
+        getConfig().setComments(delay + ".iron", java.util.List.of("Iron spear activation delay. (default: 12)"));
+        getConfig().setComments(delay + ".copper", java.util.List.of("Copper spear activation delay. (default: 13)"));
+        getConfig().setComments(delay + ".stone", java.util.List.of("Stone spear activation delay. (default: 14)"));
+        getConfig().setComments(delay + ".golden", java.util.List.of("Golden spear activation delay. (default: 14)"));
+        getConfig().setComments(delay + ".wooden", java.util.List.of("Wooden spear activation delay. (default: 15)"));
     }
 
     private void applyPearlCatchComments() {

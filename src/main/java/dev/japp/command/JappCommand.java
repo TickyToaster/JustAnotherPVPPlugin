@@ -182,16 +182,36 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         }
 
         String path = "features." + feature.id() + "." + key;
-        if (args.length == 3) {
+        String displayKey = display(key);
+        int valueIndex = 3;
+        ConfigurationSection section = plugin.getConfig().getConfigurationSection(path);
+        if (section != null) {
+            if (args.length < 4) {
+                plugin.messages().send(sender, "usage");
+                return;
+            }
+            String child = findChildKey(section, args[3]);
+            if (child == null) {
+                plugin.messages().send(sender, "unknown-key",
+                        Placeholder.unparsed("feature", display(feature.id())),
+                        Placeholder.unparsed("input", args[3]));
+                return;
+            }
+            path = path + "." + child;
+            displayKey = displayKey + "." + display(child);
+            valueIndex = 4;
+        }
+
+        if (args.length == valueIndex) {
             Object value = plugin.getConfig().get(path);
             plugin.messages().send(sender, "value-get",
                     Placeholder.unparsed("feature", display(feature.id())),
-                    Placeholder.unparsed("key", display(key)),
+                    Placeholder.unparsed("key", displayKey),
                     Placeholder.unparsed("value", formatValue(value)));
             return;
         }
 
-        String raw = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
+        String raw = String.join(" ", Arrays.copyOfRange(args, valueIndex, args.length));
         Object current = plugin.getConfig().get(path);
         Object parsed;
         try {
@@ -199,7 +219,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         } catch (IllegalArgumentException exception) {
             plugin.messages().send(sender, "invalid-value",
                     Placeholder.unparsed("feature", display(feature.id())),
-                    Placeholder.unparsed("key", display(key)),
+                    Placeholder.unparsed("key", displayKey),
                     Placeholder.unparsed("input", raw));
             return;
         }
@@ -220,7 +240,7 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
 
         plugin.messages().send(sender, "value-set",
                 Placeholder.unparsed("feature", display(feature.id())),
-                Placeholder.unparsed("key", display(key)),
+                Placeholder.unparsed("key", displayKey),
                 Placeholder.unparsed("value", formatValue(parsed)));
     }
 
@@ -285,6 +305,16 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
         if (section == null) {
             return null;
         }
+        String normalized = normalize(input);
+        for (String key : section.getKeys(false)) {
+            if (normalize(key).equals(normalized)) {
+                return key;
+            }
+        }
+        return null;
+    }
+
+    private String findChildKey(ConfigurationSection section, String input) {
         String normalized = normalize(input);
         for (String key : section.getKeys(false)) {
             if (normalize(key).equals(normalized)) {
@@ -419,6 +449,21 @@ public final class JappCommand implements CommandExecutor, TabCompleter {
                     return List.of();
                 }
                 return filter(configKeys(feature), args[2]);
+            }
+            if (args.length == 4) {
+                Feature feature = findFeature(args[1]);
+                if (feature == null) {
+                    return List.of();
+                }
+                String key = findKey(feature, args[2]);
+                if (key == null) {
+                    return List.of();
+                }
+                ConfigurationSection section = plugin.getConfig().getConfigurationSection("features." + feature.id() + "." + key);
+                if (section == null) {
+                    return List.of();
+                }
+                return filter(section.getKeys(false).stream().map(JappCommand::display).sorted().toList(), args[3]);
             }
             return List.of();
         }
