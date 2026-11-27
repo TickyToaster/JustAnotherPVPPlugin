@@ -1,0 +1,74 @@
+# Per-feature settings. Toggle features with /japp <feature> enable|disable.
+features:
+  fast-crystals:
+    # Packet-level fast crystal placement. (default: true)
+    enabled: true
+  offhand-swing:
+    # Offhand swing animation fix. (default: true)
+    enabled: true
+  bucket-drain:
+    # Resync inventory after bucket use. (default: true)
+    enabled: true
+  spear:
+    # Spear lunge tweaks. (default: true)
+    enabled: true
+    # How much the lunge ignores horizontal momentum (0-1). (default: 0.0)
+    momentum-override: 0.0
+    # Spear damage multiplier. (default: 1.0)
+    damage-multiplier: 1.0
+    # Spear reach multiplier. (default: 1.0)
+    reach-multiplier: 1.0
+    # Spear lunge distance multiplier. (default: 1.0)
+    lunge-distance-multiplier: 1.0
+  bow-boost:
+    # Bow self-hit boosting. (default: true)
+    enabled: true
+    # Horizontal boost velocity. (default: 0.5)
+    horizontal-velocity: 0.5
+    # Vertical boost velocity. (default: 0.5)
+    vertical-velocity: 0.5
+    # Extra self-hit detection padding in blocks. (default: 0.0)
+    hitbox-expansion: 0.0
+  pearl-catch:
+    # Ender pearl + wind charge catch. (default: true)
+    enabled: true
+    # Catch hitbox padding. (default: 0.80)
+    hitbox: 0.80
+    # Minimum projectile age before catching. (default: 5)
+    min-ticks: 5
+    # Count overlaps at the minimum age. (default: false)
+    count-overlap: false
+    # Stop tracking after this many ticks. (default: 60)
+    max-ticks: 60
+  shield-stunning:
+    # Enable shield stunning. (default: true)
+    enabled: true
+  attribute-swapping:
+    # Allow attribute swapping. (default: true)
+    enabled: true
+messages:
+  prefix: "<gray>[<gold>JAPP</gold>]</gray> "
+  reloaded: "<green>Configuration reloaded.</green>"
+  no-permission: "<red>You do not have permission to do that.</red>"
+  players-only: "<red>Only players can use that command.</red>"
+  usage: "<red>Usage:</red><newline><gray>/japp reload</gray><newline><gray>/japp [feature] [enable|disable]</gray><newline><gray>/japp all [enable|disable]</gray><newline><gray>/japp setvalue [feature] [key] [value]</gray>"
+  feature-enabled: "<gold><feature> <green>enabled</green>.</gold>"
+  feature-disabled: "<gold><feature> <red>disabled</red>.</gold>"
+  feature-unavailable: "<red><feature> could not be enabled. Check the server console.</red>"
+  feature-always-active: "<gold><feature></gold> is always active and cannot be toggled."
+  all-enabled: "<gold>All features <green>enabled</green>.</gold>"
+  all-disabled: "<gold>All features <red>disabled</red>.</gold>"
+  unknown-feature: "<red>Unknown feature: <white><input></white>.</red>"
+  unknown-key: "<red>Unknown setting for <white><feature></white>: <white><input></white>.</red>"
+  value-get: "<gray><feature>.<key> = <white><value></white></gray>"
+  value-set: "<green>Set <white><feature>.<key></white> to <white><value></white>.</green>"
+  invalid-value: "<red>Invalid value for <white><feature>.<key></white>: <white><input></white>.</red>"
+  crystals-on: "<gold>Fast crystals <green>enabled</green>.</gold>"
+  crystals-off: "<gold>Fast crystals <red>disabled</red>.</gold>"
+  crystals-unavailable: "<red>Fast crystals are unavailable. Install PacketEvents and enable the feature.</red>"
+  status-header: "<gold>Feature status:</gold>"
+  status-line: "<gray>- <white><feature></white>: <state></gray>"
+  status-enabled: "<green>enabled</green>"
+  status-disabled: "<red>disabled</red>"
+  status-unavailable: "<dark_gray>unavailable</dark_gray>"
+  status-off: "<gray>off</gray>"
