@@ -1,6 +1,6 @@
 # Just Another PVP Plugin (JAPP)
 
-Ever tried PVPing in SMPs and it felt different from the PVP servers like MCPVP Club and Minemen Club? Well, this plugin makes PVP feel more like the PVP Servers you know! Includes customizable features like: pearl catching tweaks, spear lunge controls, and bow boosting. 
+Ever tried PVPing in SMPs and it felt different from the PVP servers like MCPVP Club and Minemen Club? Well, this plugin makes PVP feel more like the PVP Servers you know! Includes customizable features like: pearl catching tweaks, spear lunge controls, and bow boosting. Also see [Faster Crystals](https://github.com/mcpvp-club/FasterCrystals) and [KnockbackSync](https://github.com/ramune7/knockback-sync)
 
 ## Requirements
 
@@ -44,8 +44,7 @@ Feature names and config keys accept `_`, `-`, or no separator.
 
 - `japp.admin` — manage features and configuration. Default: op.
 - `justanotherpvpplugin.admin` — alias for `japp.admin`.
-- `justanotherpvpplugin.admin` — alias for `japp.admin`.
 
 ## License
 
-Licensed under GPLv3. See `LICENSE` and `NOTICE` for attribution.
+Licensed under GPLv3. See [LICENSE](https://github.com/TickyToaster/JustAnotherPVPPlugin/blob/main/LICENSE).
