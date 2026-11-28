@@ -36,6 +36,7 @@ public final class JAPP extends JavaPlugin {
         getConfig().options().copyDefaults(true);
         applySpearComments();
         applyPearlCatchComments();
+        applyWindChargeResetComments();
         applyProjectileComments();
         saveConfig();
 
@@ -74,59 +75,66 @@ public final class JAPP extends JavaPlugin {
         if (getConfig().isSet(oldPath) && !getConfig().isSet(newPath)) {
             getConfig().set(newPath, getConfig().getBoolean(oldPath));
             String comment = id.equals("shield-stunning")
-                    ? "Enable shield stunning. (default: true)"
-                    : "Allow attribute swapping. (default: true)";
+                    ? "Enable shield stunning."
+                    : "Allow attribute swapping.";
             getConfig().setComments(newPath, java.util.List.of(comment));
         }
     }
 
     private void applySpearComments() {
         String base = "features.spear";
-        getConfig().setComments(base + ".enabled", java.util.List.of("Spear lunge tweaks. (default: true)"));
-        getConfig().setComments(base + ".momentum-override", java.util.List.of("How much the lunge ignores horizontal momentum (0-1). (default: 0.0)"));
-        getConfig().setComments(base + ".damage-multiplier", java.util.List.of("Spear damage multiplier. (default: 1.0)"));
-        getConfig().setComments(base + ".reach-multiplier", java.util.List.of("Spear reach multiplier. (default: 1.0)"));
-        getConfig().setComments(base + ".lunge-distance-multiplier", java.util.List.of("Spear lunge distance multiplier. (default: 1.0)"));
+        getConfig().setComments(base + ".enabled", java.util.List.of("Spear lunge tweaks."));
+        getConfig().setComments(base + ".momentum-override", java.util.List.of("How much the lunge ignores horizontal momentum (0-1)."));
+        getConfig().setComments(base + ".damage-multiplier", java.util.List.of("Multiplier of default spear damage; 1.0 = default."));
+        String reach = base + ".reach";
+        getConfig().setComments(reach, java.util.List.of("Spear reach in blocks."));
+        getConfig().setComments(reach + ".min", java.util.List.of("Minimum spear reach in blocks."));
+        getConfig().setComments(reach + ".max", java.util.List.of("Maximum spear reach in blocks."));
+        getConfig().setComments(reach + ".creative-min", java.util.List.of("Minimum creative spear reach in blocks."));
+        getConfig().setComments(reach + ".creative-max", java.util.List.of("Maximum creative spear reach in blocks."));
+        getConfig().setComments(base + ".lunge-distance-multiplier", java.util.List.of("Multiplier of default lunge distance; 1.0 = default."));
         String delay = base + ".charge-delay-ticks";
         getConfig().setComments(delay, java.util.List.of("Right-click activation delay in ticks, per spear tier."));
-        getConfig().setComments(delay + ".netherite", java.util.List.of("Netherite spear activation delay. (default: 8)"));
-        getConfig().setComments(delay + ".diamond", java.util.List.of("Diamond spear activation delay. (default: 10)"));
-        getConfig().setComments(delay + ".iron", java.util.List.of("Iron spear activation delay. (default: 12)"));
-        getConfig().setComments(delay + ".copper", java.util.List.of("Copper spear activation delay. (default: 13)"));
-        getConfig().setComments(delay + ".stone", java.util.List.of("Stone spear activation delay. (default: 14)"));
-        getConfig().setComments(delay + ".golden", java.util.List.of("Golden spear activation delay. (default: 14)"));
-        getConfig().setComments(delay + ".wooden", java.util.List.of("Wooden spear activation delay. (default: 15)"));
+        getConfig().setComments(delay + ".netherite", java.util.List.of("Netherite spear activation delay."));
+        getConfig().setComments(delay + ".diamond", java.util.List.of("Diamond spear activation delay."));
+        getConfig().setComments(delay + ".iron", java.util.List.of("Iron spear activation delay."));
+        getConfig().setComments(delay + ".copper", java.util.List.of("Copper spear activation delay."));
+        getConfig().setComments(delay + ".stone", java.util.List.of("Stone spear activation delay."));
+        getConfig().setComments(delay + ".golden", java.util.List.of("Golden spear activation delay."));
+        getConfig().setComments(delay + ".wooden", java.util.List.of("Wooden spear activation delay."));
+    }
+
+    private void applyWindChargeResetComments() {
+        String base = "features.windcharge-reset";
+        getConfig().setComments(base + ".enabled", java.util.List.of("Reset velocity when throwing a wind charge downward while falling."));
+        getConfig().setComments(base + ".min-fall-velocity", java.util.List.of("Minimum downward velocity required to trigger."));
     }
 
     private void applyPearlCatchComments() {
         String base = "features.pearl-catch";
-        getConfig().setComments(base + ".enabled", java.util.List.of("REST-style ender pearl + wind charge catch. (default: true)"));
-        getConfig().setComments(base + ".hitbox", java.util.List.of("Catch hitbox padding. (default: 0.80)"));
-        getConfig().setComments(base + ".min-ticks", java.util.List.of("Minimum projectile age before catching. (default: 5)"));
-        getConfig().setComments(base + ".count-overlap", java.util.List.of("Count overlaps at the minimum age. (default: false)"));
-        getConfig().setComments(base + ".max-ticks", java.util.List.of("Stop tracking after this many ticks. (default: 60)"));
+        getConfig().setComments(base + ".enabled", java.util.List.of("REST-style ender pearl + wind charge catch."));
+        getConfig().setComments(base + ".hitbox", java.util.List.of("Catch hitbox padding."));
+        getConfig().setComments(base + ".max-ticks", java.util.List.of("Stop tracking after this many ticks."));
     }
 
     private void applyProjectileComments() {
         String bow = "features.bow-boost";
-        getConfig().setComments(bow + ".enabled", java.util.List.of("Bow self-hit boosting. (default: true)"));
-        getConfig().setComments(bow + ".horizontal-velocity", java.util.List.of("Horizontal boost velocity. (default: 0.5)"));
-        getConfig().setComments(bow + ".vertical-velocity", java.util.List.of("Vertical boost velocity. (default: 0.5)"));
-        getConfig().setComments(bow + ".hitbox-expansion", java.util.List.of("Extra self-hit detection padding in blocks. (default: 0.0)"));
+        getConfig().setComments(bow + ".enabled", java.util.List.of("Bow self-hit boosting."));
+        getConfig().setComments(bow + ".hitbox-expansion", java.util.List.of("Extra self-hit detection padding in blocks."));
     }
 
     private void removeObsoleteFeatures() {
         removeObsoleteFeature("features.fast-crystals");
         removeObsoleteFeature("features.crystals");
-        migrateConfigValue("features.pearl-catch.min-age-ticks", "features.pearl-catch.min-ticks");
         migrateConfigValue("features.pearl-catch.max-track-ticks", "features.pearl-catch.max-ticks");
-        removeConfigKeys("features.pearl-catch", "min-age-ticks", "max-track-ticks", "debug", "disabled-worlds");
+        removeConfigKeys("features.pearl-catch", "min-age-ticks", "min-ticks", "count-overlap", "max-track-ticks", "debug", "disabled-worlds");
         removeObsoleteFeature("features.pearl-catching");
         removeObsoleteFeature("features.wind-charge-pearl");
         removeObsoleteFeature("features.projectile-tuning");
         removeObsoleteFeature("features.ender-pearl");
         removeObsoleteFeature("features.wind-charge");
-        removeConfigKeys("features.bow-boost", "hitbox-threshold");
+        removeConfigKeys("features.spear", "reach-multiplier");
+        removeConfigKeys("features.bow-boost", "hitbox-threshold", "horizontal-velocity", "vertical-velocity");
         if (getConfig().isSet("features.shield")) {
             getConfig().set("features.shield", null);
             getLogger().info("Removed obsolete feature config: features.shield");
@@ -180,6 +188,7 @@ public final class JAPP extends JavaPlugin {
         getConfig().options().copyDefaults(true);
         applySpearComments();
         applyPearlCatchComments();
+        applyWindChargeResetComments();
         applyProjectileComments();
         saveConfig();
         this.messages.reload();

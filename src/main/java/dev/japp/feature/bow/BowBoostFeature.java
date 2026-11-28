@@ -4,6 +4,7 @@ import dev.japp.JAPP;
 import dev.japp.feature.Feature;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Trident;
@@ -31,9 +32,12 @@ public final class BowBoostFeature extends Feature implements Listener {
     private static final int MAX_LIFE_TICKS = 200;
     private static final double LEAVE_MARGIN = 0.1;
     private static final double ENTER_MARGIN = 0.1;
+    private static final double BOOST_HORIZONTAL = 0.5;
+    private static final double BOOST_VERTICAL = 0.5;
 
     private final Map<UUID, BoostState> states = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> lastSelfHitTicks = new ConcurrentHashMap<>();
+    private final Map<UUID, Vector> preHitMomentum = new ConcurrentHashMap<>();
     private BukkitTask task;
 
     public BowBoostFeature(JAPP plugin) {
@@ -56,6 +60,7 @@ public final class BowBoostFeature extends Feature implements Listener {
         }
         states.clear();
         lastSelfHitTicks.clear();
+        preHitMomentum.clear();
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -95,6 +100,7 @@ public final class BowBoostFeature extends Feature implements Listener {
             return;
         }
         lastSelfHitTicks.put(player.getUniqueId(), player.getTicksLived());
+        preHitMomentum.put(player.getUniqueId(), player.getVelocity().clone());
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -106,6 +112,7 @@ public final class BowBoostFeature extends Feature implements Listener {
             return;
         }
         lastSelfHitTicks.remove(uuid);
+        Vector momentum = preHitMomentum.remove(uuid);
 
         EntityDamageEvent lastDamage = player.getLastDamageCause();
         if (!(lastDamage instanceof EntityDamageByEntityEvent byEntity)) {
@@ -127,12 +134,20 @@ public final class BowBoostFeature extends Feature implements Listener {
         }
         direction.normalize();
 
-        double horizontal = plugin.getConfig().getDouble("features.bow-boost.horizontal-velocity", 0.5);
-        double vertical = plugin.getConfig().getDouble("features.bow-boost.vertical-velocity", 0.5);
-        horizontal = Math.max(0.0, horizontal);
-        vertical = Math.max(0.0, vertical);
+        double horizontal = BOOST_HORIZONTAL;
+        double vertical = BOOST_VERTICAL;
 
-        Vector boost = new Vector(direction.getX() * horizontal, vertical, direction.getZ() * horizontal);
+        int punch = arrow.getWeapon() == null ? 0 : arrow.getWeapon().getEnchantmentLevel(Enchantment.PUNCH);
+        double punchMultiplier = 1.0 + Math.max(0, punch);
+
+        Vector boost = new Vector(
+                direction.getX() * horizontal * punchMultiplier,
+                vertical,
+                direction.getZ() * horizontal * punchMultiplier
+        );
+        if (momentum != null) {
+            boost.add(new Vector(momentum.getX(), 0.0, momentum.getZ()));
+        }
         event.setVelocity(boost);
     }
 
@@ -187,7 +202,9 @@ public final class BowBoostFeature extends Feature implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        lastSelfHitTicks.remove(event.getPlayer().getUniqueId());
+        UUID id = event.getPlayer().getUniqueId();
+        lastSelfHitTicks.remove(id);
+        preHitMomentum.remove(id);
     }
 
     private static final class BoostState {

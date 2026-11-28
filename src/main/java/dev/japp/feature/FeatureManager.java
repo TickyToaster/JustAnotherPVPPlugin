@@ -7,6 +7,7 @@ import dev.japp.feature.offhand.OffhandSwingFeature;
 import dev.japp.feature.paper.PaperBooleanFeature;
 import dev.japp.feature.projectile.PearlCatchFeature;
 import dev.japp.feature.spear.SpearFeature;
+import dev.japp.feature.windcharge.WindChargeResetFeature;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -34,6 +35,7 @@ public final class FeatureManager {
                 "update-equipment-on-player-actions",
                 "updateEquipmentOnPlayerActions", false));
         register(new PearlCatchFeature(plugin));
+        register(new WindChargeResetFeature(plugin));
         enableConfigured();
     }
 

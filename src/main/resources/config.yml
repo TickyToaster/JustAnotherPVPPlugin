@@ -1,21 +1,41 @@
 # Per-feature settings. Toggle features with /japp <feature> enable|disable.
 features:
   offhand-swing:
-    # Offhand swing animation fix. (default: true)
+    # Offhand swing animation fix.
     enabled: true
   bucket-drain:
-    # Resync inventory after bucket use. (default: true)
+    # Resync inventory after bucket use fix.
     enabled: true
+  bow-boost:
+    # Bow self-hit boosting fix.
+    enabled: true
+    # Extra self-hit detection padding in blocks; 0.0 = vanilla.
+    hitbox-expansion: 0.0
+  pearl-catch:
+    # Ender pearl + wind charge catch fix.
+    enabled: true
+    # Catch hitbox padding; 0.00 = vanilla. (makes pearl catches easier)
+    hitbox: 0.60
+    # Stop tracking after this many ticks.
+    max-ticks: 120
   spear:
-    # Spear lunge tweaks. (default: true)
+    # Spear lunge tweaks.
     enabled: true
-    # How much the lunge ignores horizontal momentum (0-1). (default: 0.0)
+    # How much the lunge ignores horizontal momentum (0-1); 0.0 = vanilla.
     momentum-override: 0.0
-    # Spear damage multiplier. (default: 1.0)
+    # Multiplier of default spear damage; 1.0 = vanilla.
     damage-multiplier: 1.0
-    # Spear reach multiplier. (default: 1.0)
-    reach-multiplier: 1.0
-    # Spear lunge distance multiplier. (default: 1.0)
+    # Spear reach in blocks.
+    reach:
+      # Minimum distance for attack to register; 2.0 = vanilla.
+      min: 2.0
+      # Maximum reach of spear; 4.5 = vanilla.
+      max: 4.5
+      # Minimum distance for attack to register in creative.
+      creative-min: 2.0
+      # Maximum reach of spear in creative.
+      creative-max: 6.5
+    # Multiplier of default lunge distance; 1.0 = vanilla.
     lunge-distance-multiplier: 1.0
     # Right-click activation delay in ticks, per spear tier.
     charge-delay-ticks:
@@ -26,31 +46,16 @@ features:
       stone: 14
       golden: 14
       wooden: 15
-  bow-boost:
-    # Bow self-hit boosting. (default: true)
+  windcharge-reset:
+    # Reset velocity when throwing a wind charge downward while falling.
     enabled: true
-    # Horizontal boost velocity. (default: 0.5)
-    horizontal-velocity: 0.5
-    # Vertical boost velocity. (default: 0.5)
-    vertical-velocity: 0.5
-    # Extra self-hit detection padding in blocks. (default: 0.0)
-    hitbox-expansion: 0.0
-  pearl-catch:
-    # Ender pearl + wind charge catch. (default: true)
-    enabled: true
-    # Catch hitbox padding. (default: 0.80)
-    hitbox: 0.80
-    # Minimum projectile age before catching. (default: 5)
-    min-ticks: 5
-    # Count overlaps at the minimum age. (default: false)
-    count-overlap: false
-    # Stop tracking after this many ticks. (default: 60)
-    max-ticks: 60
+    # Minimum downward velocity required to trigger.
+    min-fall-velocity: 2.0
   shield-stunning:
-    # Enable shield stunning. (default: true)
+    # Enable shield stunning.
     enabled: true
   attribute-swapping:
-    # Allow attribute swapping. (default: true)
+    # Allow attribute swapping.
     enabled: true
 messages:
   prefix: "<gray>[<gold>JAPP</gold>]</gray> "

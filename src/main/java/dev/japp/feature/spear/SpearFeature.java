@@ -12,10 +12,10 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerVelocityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
@@ -23,16 +23,11 @@ import org.bukkit.util.Vector;
 
 import java.lang.reflect.Method;
 import java.util.Objects;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class SpearFeature extends Feature implements Listener {
 
     private static final double LUNGE_IMPULSE_PER_LEVEL = 0.458;
-    private static final int LUNGE_COOLDOWN_TICKS = 10;
 
-    private final Map<UUID, Integer> lastLungeTicks = new ConcurrentHashMap<>();
     private Method graceMethod;
     private boolean graceLookupDone;
     private BukkitTask itemTask;
@@ -55,26 +50,20 @@ public final class SpearFeature extends Feature implements Listener {
             itemTask.cancel();
             itemTask = null;
         }
-        lastLungeTicks.clear();
         graceMethod = null;
         graceLookupDone = false;
     }
 
     private void applyItemTuning() {
-        double reach = plugin.getConfig().getDouble("features.spear.reach-multiplier", 1.0);
-        double lungeDistance = plugin.getConfig().getDouble("features.spear.lunge-distance-multiplier", 1.0);
-        reach = Math.max(0.1, Math.min(5.0, reach));
-        lungeDistance = Math.max(0.0, Math.min(5.0, lungeDistance));
-
         for (Player player : Bukkit.getOnlinePlayers()) {
-            applyItemTuning(player.getInventory().getItemInMainHand(), reach, lungeDistance,
+            applyItemTuning(player.getInventory().getItemInMainHand(),
                     item -> player.getInventory().setItemInMainHand(item));
-            applyItemTuning(player.getInventory().getItemInOffHand(), reach, lungeDistance,
+            applyItemTuning(player.getInventory().getItemInOffHand(),
                     item -> player.getInventory().setItemInOffHand(item));
         }
     }
 
-    private void applyItemTuning(ItemStack item, double reach, double lungeDistance, java.util.function.Consumer<ItemStack> updater) {
+    private void applyItemTuning(ItemStack item, java.util.function.Consumer<ItemStack> updater) {
         if (!Tag.ITEMS_SPEARS.isTagged(item.getType())) {
             return;
         }
@@ -84,11 +73,18 @@ public final class SpearFeature extends Feature implements Listener {
             return;
         }
 
+        double reachMin = clamp(plugin.getConfig().getDouble("features.spear.reach.min", 2.0), 0.0, 16.0);
+        double reachMax = clamp(plugin.getConfig().getDouble("features.spear.reach.max", 4.5), 0.0, 16.0);
+        double reachCreativeMin = clamp(plugin.getConfig().getDouble("features.spear.reach.creative-min", 2.0), 0.0, 16.0);
+        double reachCreativeMax = clamp(plugin.getConfig().getDouble("features.spear.reach.creative-max", 6.5), 0.0, 16.0);
+        reachMax = Math.max(reachMin, reachMax);
+        reachCreativeMax = Math.max(reachCreativeMin, reachCreativeMax);
+
         AttackRange desiredRange = AttackRange.attackRange()
-                .minReach((float) (2.0 * reach))
-                .maxReach((float) (4.5 * reach))
-                .minCreativeReach((float) (2.0 * reach))
-                .maxCreativeReach((float) (6.5 * reach))
+                .minReach((float) reachMin)
+                .maxReach((float) reachMax)
+                .minCreativeReach((float) reachCreativeMin)
+                .maxCreativeReach((float) reachCreativeMax)
                 .hitboxMargin(0.125f)
                 .mobFactor(0.5f)
                 .build();
@@ -97,7 +93,7 @@ public final class SpearFeature extends Feature implements Listener {
         KineticWeapon.Builder builder = KineticWeapon.kineticWeapon()
                 .contactCooldownTicks(currentKinetic.contactCooldownTicks())
                 .delayTicks(delayTicks)
-                .forwardMovement((float) (0.38 * lungeDistance))
+                .forwardMovement(0.38f)
                 .damageMultiplier(currentKinetic.damageMultiplier());
         if (currentKinetic.dismountConditions() != null) {
             builder.dismountConditions(currentKinetic.dismountConditions());
@@ -126,10 +122,13 @@ public final class SpearFeature extends Feature implements Listener {
         updater.accept(item);
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVelocity(PlayerVelocityEvent event) {
         double override = plugin.getConfig().getDouble("features.spear.momentum-override", 0.0);
-        if (override <= 0.0) {
+        double lungeDistance = plugin.getConfig().getDouble("features.spear.lunge-distance-multiplier", 1.0);
+        override = Math.max(0.0, Math.min(1.0, override));
+        lungeDistance = Math.max(0.0, Math.min(5.0, lungeDistance));
+        if (override <= 0.0 && Math.abs(lungeDistance - 1.0) < 1.0E-6) {
             return;
         }
 
@@ -146,25 +145,21 @@ public final class SpearFeature extends Feature implements Listener {
         if (player.getVehicle() != null || player.isGliding() || player.isInWater()) {
             return;
         }
+
         if (!isInPostImpulseGrace(player)) {
             return;
         }
 
-        UUID uuid = player.getUniqueId();
-        int now = player.getTicksLived();
-        Integer last = lastLungeTicks.get(uuid);
-        if (last != null && now >= last && now - last < LUNGE_COOLDOWN_TICKS) {
-            return;
-        }
-        lastLungeTicks.put(uuid, now);
-
+        Vector velocity = event.getVelocity().clone();
         Vector look = player.getLocation().getDirection();
         Vector impulse = new Vector(look.getX(), 0.0, look.getZ()).multiply(LUNGE_IMPULSE_PER_LEVEL * level);
-        Vector velocity = event.getVelocity().clone();
         Vector previousMomentum = velocity.clone().subtract(impulse);
-        double factor = Math.min(1.0, override);
-        Vector horizontalMomentum = new Vector(previousMomentum.getX() * factor, 0.0, previousMomentum.getZ() * factor);
-        event.setVelocity(velocity.subtract(horizontalMomentum));
+        Vector adjusted = new Vector(
+                previousMomentum.getX() * (1.0 - override),
+                previousMomentum.getY(),
+                previousMomentum.getZ() * (1.0 - override)
+        ).add(impulse.multiply(lungeDistance));
+        event.setVelocity(adjusted);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -181,9 +176,8 @@ public final class SpearFeature extends Feature implements Listener {
         event.setDamage(event.getDamage() * multiplier);
     }
 
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        lastLungeTicks.remove(event.getPlayer().getUniqueId());
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     private int chargeDelayTicks(Material material, int fallback) {

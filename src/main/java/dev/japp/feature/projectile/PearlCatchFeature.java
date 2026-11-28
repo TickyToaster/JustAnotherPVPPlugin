@@ -26,10 +26,10 @@ public final class PearlCatchFeature extends Feature implements Listener {
 
     private final Map<UUID, TrackedProjectile> pearls = new ConcurrentHashMap<>();
     private final Map<UUID, TrackedProjectile> charges = new ConcurrentHashMap<>();
+    private static final int MIN_TICKS = 5;
+
     private double hitbox;
-    private int minTicks;
     private int maxTicks;
-    private boolean countOverlap;
     private BukkitTask task;
 
     public PearlCatchFeature(JAPP plugin) {
@@ -57,9 +57,7 @@ public final class PearlCatchFeature extends Feature implements Listener {
 
     private void loadSettings() {
         hitbox = clamp(plugin.getConfig().getDouble("features.pearl-catch.hitbox", 0.80), 0.0, 2.0);
-        minTicks = clamp(plugin.getConfig().getInt("features.pearl-catch.min-ticks", 5), 0, 40);
         maxTicks = clamp(plugin.getConfig().getInt("features.pearl-catch.max-ticks", 60), 10, 200);
-        countOverlap = plugin.getConfig().getBoolean("features.pearl-catch.count-overlap", false);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -89,7 +87,7 @@ public final class PearlCatchFeature extends Feature implements Listener {
         Set<UUID> removePearls = new HashSet<>();
         for (TrackedProjectile pearlState : pearls.values()) {
             Projectile pearl = pearlState.projectile;
-            if (!pearl.isValid() || pearl.isDead() || pearl.getTicksLived() < minTicks) {
+            if (!pearl.isValid() || pearl.isDead() || pearl.getTicksLived() < MIN_TICKS) {
                 continue;
             }
 
@@ -113,8 +111,8 @@ public final class PearlCatchFeature extends Feature implements Listener {
                 BoundingBox box = box(chargeState.previous, halfX, halfY, halfX);
 
                 boolean overlap = box.contains(pearlPrevious);
-                boolean atMinAge = pearl.getTicksLived() == minTicks;
-                if (overlap && !countOverlap && atMinAge) {
+                boolean atMinAge = pearl.getTicksLived() == MIN_TICKS;
+                if (overlap && atMinAge) {
                     continue;
                 }
 
