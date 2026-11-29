@@ -108,6 +108,7 @@ public final class JAPP extends JavaPlugin {
         String base = "features.windcharge-reset";
         getConfig().setComments(base + ".enabled", java.util.List.of("Reset velocity when throwing a wind charge downward while falling."));
         getConfig().setComments(base + ".min-fall-velocity", java.util.List.of("Minimum downward velocity required to trigger."));
+        getConfig().setComments(base + ".momentum-keep", java.util.List.of("Multiplier for player momentum after reset; 0 = stop, 1 = unchanged, -1 = reversed."));
     }
 
     private void applyPearlCatchComments() {

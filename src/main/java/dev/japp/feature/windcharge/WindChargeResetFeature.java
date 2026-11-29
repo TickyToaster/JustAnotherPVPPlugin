@@ -50,9 +50,15 @@ public final class WindChargeResetFeature extends Feature implements Listener {
             return;
         }
 
-        player.setVelocity(new Vector(0.0, 0.0, 0.0));
+        double momentumKeep = plugin.getConfig().getDouble("features.windcharge-reset.momentum-keep", 0.0);
+        if (!Double.isFinite(momentumKeep)) {
+            momentumKeep = 0.0;
+        }
+        Vector momentum = player.getVelocity().clone().multiply(momentumKeep);
+
         windCharge.teleport(player.getLocation());
         windCharge.explode();
+        player.setVelocity(momentum);
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (windCharge.isValid()) {
                 windCharge.remove();

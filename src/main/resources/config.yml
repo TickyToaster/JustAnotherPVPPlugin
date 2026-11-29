@@ -51,6 +51,8 @@ features:
     enabled: true
     # Minimum downward velocity required to trigger.
     min-fall-velocity: 2.0
+    # Multiplier for player momentum after reset; 0 = stop, 1 = unchanged, -1 = reversed.
+    momentum-keep: 0.0
   shield-stunning:
     # Enable shield stunning.
     enabled: true
