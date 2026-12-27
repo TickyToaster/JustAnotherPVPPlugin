@@ -12,7 +12,7 @@ As a spear mace enjoyer, I've wanted to have servers I make feel the same as PVP
 
 ## Requirements
 
-- Paper 1.21.11 (test environment)
+- Paper 1.21.11+
 - Java 21+
 
 ## Build
