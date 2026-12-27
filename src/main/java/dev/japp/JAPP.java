@@ -107,15 +107,15 @@ public final class JAPP extends JavaPlugin {
     private void applyWindChargeResetComments() {
         String base = "features.windcharge-reset";
         getConfig().setComments(base + ".enabled", java.util.List.of("Reset velocity when throwing a wind charge downward while falling."));
-        getConfig().setComments(base + ".min-fall-velocity", java.util.List.of("Minimum downward velocity required to trigger."));
+        getConfig().setComments(base + ".min-fall-velocity", java.util.List.of("Minimum downward velocity required to trigger, in blocks per tick."));
         getConfig().setComments(base + ".momentum-keep", java.util.List.of("Multiplier for player momentum after reset; 0 = stop, 1 = unchanged, -1 = reversed."));
     }
 
     private void applyPearlCatchComments() {
         String base = "features.pearl-catch";
         getConfig().setComments(base + ".enabled", java.util.List.of("REST-style ender pearl + wind charge catch."));
-        getConfig().setComments(base + ".hitbox", java.util.List.of("Catch hitbox padding."));
-        getConfig().setComments(base + ".max-ticks", java.util.List.of("Stop tracking after this many ticks."));
+        getConfig().setComments(base + ".hitbox", java.util.List.of("Catch hitbox padding in blocks."));
+        getConfig().setComments(base + ".max-ticks", java.util.List.of("Maximum tracked projectile age in ticks."));
     }
 
     private void applyProjectileComments() {

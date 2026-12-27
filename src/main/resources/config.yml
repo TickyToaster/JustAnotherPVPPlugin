@@ -14,9 +14,9 @@ features:
   pearl-catch:
     # Ender pearl + wind charge catch fix.
     enabled: true
-    # Catch hitbox padding; 0.00 = vanilla. (makes pearl catches easier)
-    hitbox: 0.60
-    # Stop tracking after this many ticks.
+    # Catch hitbox padding in blocks; 0.00 = vanilla. (makes pearl catches easier)
+    hitbox: 0.30
+    # Maximum tracked projectile age in ticks.
     max-ticks: 120
   spear:
     # Spear lunge tweaks.
@@ -49,10 +49,10 @@ features:
   windcharge-reset:
     # Reset velocity when throwing a wind charge downward while falling.
     enabled: true
-    # Minimum downward velocity required to trigger.
+    # Minimum downward velocity required to trigger, in blocks per tick.
     min-fall-velocity: 2.0
     # Multiplier for player momentum after reset; 0 = stop, 1 = unchanged, -1 = reversed.
-    momentum-keep: 0.0
+    momentum-keep: 0.40
   shield-stunning:
     # Enable shield stunning.
     enabled: true
